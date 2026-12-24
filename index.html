@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>윤정 &amp; 정호 모바일 청첩장</title>
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --bg-alt: #efeae2;
+    --card: #ffffff;
+    --ink: #2c2825;
+    --muted: #7b726b;
+    --accent: #a18b7f;
+    --accent-dark: #846f63;
+    --line: rgba(44,40,37,0.14);
+    --soft: rgba(161,139,127,0.12);
+    --font-serif: "Hahmlet", "AppleMyungjo", Georgia, serif;
+    --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-script: "Bodoni Moda", "Hahmlet", Georgia, serif;
+  }
+  [data-theme="forest"] { --accent: #3d5a47; --accent-dark: #2a4232; --soft: rgba(61,90,71,0.1); }
+  [data-theme="burgundy"] { --accent: #8f3a42; --accent-dark: #6f252c; --soft: rgba(143,58,66,0.1); }
+  [data-theme="blue"] { --accent: #68839a; --accent-dark: #4f677d; --soft: rgba(104,131,154,0.1); }
+
+  /* Background Presets */
+  [data-bg="ivory"] { --bg: #f6f3ee; --bg-alt: #ede8df; --card: #ffffff; --ink: #2c2825; --muted: #7b726b; --line: rgba(44,40,37,0.14); }
+  [data-bg="white"] { --bg: #ffffff; --bg-alt: #f4f3f1; --card: #fafaf9; --ink: #262321; --muted: #756e68; --line: rgba(38,35,33,0.12); }
+  [data-bg="pink"] { --bg: #fbf0f2; --bg-alt: #f3e2e6; --card: #ffffff; --ink: #332729; --muted: #826d71; --line: rgba(51,39,41,0.13); }
+  [data-bg="butter"] { --bg: #fdf8ea; --bg-alt: #f4ecd5; --card: #ffffff; --ink: #312c22; --muted: #7f7663; --line: rgba(49,44,34,0.13); }
+  [data-bg="mint"] { --bg: #eff6f2; --bg-alt: #e1eee7; --card: #ffffff; --ink: #24302a; --muted: #687a70; --line: rgba(36,48,42,0.13); }
+  [data-bg="sky"] { --bg: #eff4f8; --bg-alt: #e1ebf2; --card: #ffffff; --ink: #252e36; --muted: #687784; --line: rgba(37,46,54,0.13); }
+  [data-bg="lavender"] { --bg: #f4f1f8; --bg-alt: #e8e2f0; --card: #ffffff; --ink: #2d2834; --muted: #766d82; --line: rgba(45,40,52,0.13); }
+  [data-bg="black"] { --bg: #171719; --bg-alt: #242428; --card: #222226; --ink: #f3f0ea; --muted: #b0aaa1; --line: rgba(243,240,234,0.18); }
+  [data-bg="black"] .greet-body,
+  [data-bg="black"] .notice-card,
+  [data-bg="black"] .gb-msg,
+  [data-bg="black"] .share-btn { color: #e2ddd5; }
+  [data-bg="black"] .oval-tag { border-color: rgba(243,240,234,0.45); color: #f3f0ea; }
+  [data-bg="black"] .env-flap { filter: none; }
+  [data-bg="black"] .map-card,
+  [data-bg="black"] .map-svg { filter: brightness(0.95); }
+  [data-bg="black"] .fab-bar { background: rgba(32,32,36,0.92); border-color: rgba(255,255,255,0.12); }
+  [data-bg="black"] .sheet { background: #1e1e22; color: #f3f0ea; }
+  [data-bg="black"] .sw,
+  [data-bg="black"] .btn-ghost,
+  [data-bg="black"] .field,
+  [data-bg="black"] .gal-upload-btn { background: #2a2a2f; color: #f3f0ea; border-color: rgba(255,255,255,0.16); }
+  [data-bg="black"] .seg-2 button { background: #26262b; color: #e5e1d8; }
+  [data-bg="black"] .seg-2 button.active { background: var(--accent); color: #fff; }
+  [data-bg="black"] .ico-act { background: #2a2a2f; color: #f3f0ea; }
+  [data-bg="black"] .hero-meta,
+  [data-bg="black"] .loc-sub { color: #b8b2a9; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.locked { overflow: hidden; height: 100dvh; }
+
+  /* Floating Petals Canvas */
+  #petals {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  /* =============================================
+     OPENING SCREEN — Exact Photobooth Dispenser (Ref #2)
+     ============================================= */
+  #opening {
+    position: fixed; inset: 0; z-index: 100;
+    background: #fcf9f2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 28px 20px calc(26px + env(safe-area-inset-bottom));
+    transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s;
+  }
+  #opening.hide {
+    opacity: 0; transform: translateY(-24px);
+    visibility: hidden; pointer-events: none;
+  }
+  .op-kicker {
+    font-size: 10.5px; letter-spacing: 0.22em;
+    color: #2f2c29; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .op-names {
+    font-family: var(--font-script);
+    font-style: italic;
+    font-size: clamp(34px, 9vw, 44px);
+    line-height: 1.06;
+    color: #1f1d1b;
+    text-align: center;
+    margin: 0 0 18px;
+    font-weight: 400;
+  }
+  .dispenser {
+    position: relative;
+    width: 196px;
+    aspect-ratio: 219 / 522;
+    background: url('dispenser-real.jpg') center/100% 100% no-repeat;
+    margin-bottom: 18px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.16);
+  }
+  .dispenser-cavity {
+    position: absolute;
+    left: 14.5%; right: 14.5%;
+    top: 6.2%; bottom: 6.2%;
+    overflow: hidden;
+  }
+  .strip-wrap {
+    position: absolute;
+    top: 0; left: 50%;
+    width: 68%;
+    background: #0e0e0f;
+    padding: 5px 5px 6px;
+    display: flex; flex-direction: column; gap: 4px;
+    transform: translateX(-50%) translateY(-102%);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.58);
+  }
+  .strip-wrap.play {
+    animation: printStrip4 3.4s cubic-bezier(0.24, 0.72, 0.26, 1) 0.3s forwards;
+  }
+  .strip-cut {
+    width: 100%;
+    aspect-ratio: 1 / 0.96;
+    overflow: hidden;
+    background: #1c1c1e;
+  }
+  .strip-cut img {
+    display: block; width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.22) brightness(1.01);
+  }
+  @keyframes printStrip4 {
+    0%   { transform: translateX(-50%) translateY(-102%); }
+    16%  { transform: translateX(-50%) translateY(-76%); }
+    24%  { transform: translateX(-50%) translateY(-76%); }
+    42%  { transform: translateX(-50%) translateY(-51%); }
+    50%  { transform: translateX(-50%) translateY(-51%); }
+    68%  { transform: translateX(-50%) translateY(-25%); }
+    76%  { transform: translateX(-50%) translateY(-25%); }
+    94%  { transform: translateX(-50%) translateY(10%); }
+    100% { transform: translateX(-50%) translateY(8%); }
+  }
+  .op-sub {
+    font-family: var(--font-script);
+    font-style: italic;
+    font-size: 27px;
+    color: #24211f;
+    margin-bottom: 10px;
+  }
+  .op-btn {
+    border: none;
+    background: transparent;
+    color: #1f1d1b;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    font-weight: 700;
+    padding: 12px 24px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.12s;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: rgba(31,29,27,0.35);
+  }
+  .op-btn:active { transform: scale(0.97); }
+  .op-edit-cuts {
+    margin-top: 2px;
+    background: none; border: none;
+    color: #8c837a;
+    font-family: inherit; font-size: 11.5px;
+    min-height: 36px; padding: 0 12px;
+    cursor: pointer;
+  }
+  .cut-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cut-slot {
+    position: relative; aspect-ratio: 1;
+    border-radius: 6px; overflow: hidden;
+    background: #1d1d1f; border: 1px solid var(--line);
+    display: grid; place-items: center;
+    cursor: pointer;
+  }
+  .cut-slot img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.2); }
+  .cut-slot span {
+    position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.65); color: #fff;
+    font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+  }
+  .cut-slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  /* =============================================
+     MAIN INVITATION CONTAINER
+     ============================================= */
+  .app-shell {
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    background: var(--bg);
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    position: relative;
+  }
+  @media (min-width: 560px) {
+    body { background: #e9e4dc; }
+    .app-shell { box-shadow: 0 24px 60px rgba(44,40,37,0.12); }
+  }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Sections — generous editorial breathing room */
+  section {
+    padding: 84px 26px;
+    text-align: center;
+    position: relative;
+  }
+  section + section { border-top: 1px solid rgba(44,40,37,0.045); }
+
+  /* Signature Oval Section Pill from v1 reference */
+  .oval-tag {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    min-width: 146px; height: 40px;
+    padding: 0 22px;
+    border: 1px solid rgba(44,40,37,0.42);
+    border-radius: 999px;
+    font-family: var(--font-script);
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+    margin-bottom: 24px;
+    background: transparent;
+  }
+
+  /* Hero Section */
+  .hero { padding-top: 52px; padding-bottom: 36px; }
+  .hero-script {
+    font-family: var(--font-script);
+    font-style: italic;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--ink);
+    margin: 0 0 10px;
+  }
+  .hero-meta {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 24px;
+  }
+  .hero-envelope {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 2 / 3;
+    margin: 0 auto 24px;
+    background: #dcd7cf;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(44,40,37,0.12);
+  }
+  .env-photo-slot {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .env-photo-slot img {
+    display: block; width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 14%;
+  }
+  .env-front {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    width: 100%; height: auto;
+    pointer-events: none;
+    display: block;
+    z-index: 2;
+  }
+  .hero-invite {
+    font-family: var(--font-script);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--accent-dark);
+    margin: 12px 0 6px;
+  }
+  .hero-names {
+    font-family: var(--font-script);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+  }
+
+  /* Calendar & Countdown */
+  .cal-month {
+    font-family: var(--font-script);
+    font-style: italic;
+    font-size: 24px;
+    color: var(--ink);
+    margin: 0 0 18px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px 0;
+    max-width: 316px;
+    margin: 0 auto 26px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .cal-head {
+    font-size: 11px; color: var(--muted);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+  .cal-cell {
+    position: relative;
+    height: 36px;
+    display: grid; place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-cell.sun { color: #b46a64; }
+  .cal-cell.wedding {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cal-heart {
+    position: absolute; inset: 0;
+    width: 42px; height: 40px;
+    margin: auto;
+    pointer-events: none;
+  }
+  .countdown {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px;
+    padding: 18px 12px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    max-width: 332px;
+    margin: 0 auto;
+  }
+  .cd-item { min-width: 54px; }
+  .cd-num {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .cd-lbl {
+    font-size: 10px; letter-spacing: 0.14em;
+    color: var(--muted); margin-top: 4px;
+  }
+
+  /* Greeting & Family ('의' Alignment!) */
+  .greet-title {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--accent-dark);
+    margin-bottom: 20px;
+  }
+  .greet-body {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    line-height: 2.05;
+    color: #3f3935;
+    white-space: pre-line;
+    margin-bottom: 32px;
+  }
+  .family-box {
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+    gap: 12px 6px;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    margin: 0 auto 26px;
+    font-family: var(--font-serif);
+    font-size: 15px;
+  }
+  .fam-parents { text-align: right; color: var(--ink); font-weight: 500; white-space: nowrap; }
+  .fam-ui { color: var(--muted); font-size: 13px; text-align: center; }
+  .fam-role { text-align: center; color: var(--muted); font-size: 13px; padding: 0 2px; white-space: nowrap; }
+  .fam-name { text-align: left; color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+  /* Buttons */
+  .btn-taupe {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px;
+    width: 100%; max-width: 280px;
+    min-height: 46px;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .btn-taupe:active { transform: scale(0.985); background: var(--accent-dark); }
+  .btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Interview Accordion */
+  .iv-list { text-align: left; max-width: 360px; margin: 0 auto; }
+  .iv-item { border-bottom: 1px solid var(--line); }
+  .iv-q {
+    width: 100%; background: none; border: none;
+    padding: 16px 4px; min-height: 50px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-family: var(--font-serif); font-size: 14.5px; font-weight: 500;
+    color: var(--ink); cursor: pointer; text-align: left;
+  }
+  .iv-a {
+    display: none;
+    padding: 0 4px 16px;
+    font-size: 13.5px; line-height: 1.75; color: var(--muted);
+  }
+  .iv-item.open .iv-a { display: block; }
+  .iv-plus { color: var(--accent); font-size: 18px; transition: transform 0.2s; }
+  .iv-item.open .iv-plus { transform: rotate(45deg); }
+
+  /* Gallery Grid */
+  .gal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .gal-tile {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #dcd7cf;
+    border: none; padding: 0;
+    cursor: pointer;
+  }
+  .gal-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gal-del {
+    position: absolute; top: 6px; right: 6px;
+    width: 26px; height: 26px; border-radius: 50%;
+    border: none; background: rgba(20,18,16,0.72); color: #fff;
+    font-size: 15px; line-height: 1; display: none;
+    place-items: center; cursor: pointer; z-index: 3;
+  }
+  .gal-grid.editing .gal-del { display: grid; }
+  .gal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .gal-upload-btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 18px; min-height: 44px;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: var(--card); color: var(--ink);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .gal-upload-btn input {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+
+  /* Location & Map */
+  .loc-name { font-family: var(--font-serif); font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .loc-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .map-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .map-svg { width: 100%; height: auto; display: block; background: #fbfaf8; }
+  .map-btns {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-bottom: 24px;
+    background: var(--bg-alt);
+    padding: 6px;
+    border-radius: 10px;
+  }
+  .map-btns a {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px;
+    border-radius: 7px;
+    background: transparent;
+    border: none;
+    font-size: 12.5px; font-weight: 600;
+    color: var(--ink); text-decoration: none;
+    transition: background 0.15s;
+  }
+  .map-btns a:active { background: rgba(255,255,255,0.75); }
+  .app-ico { width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; display: grid; place-items: center; }
+  .info-list { text-align: left; max-width: 360px; margin: 0 auto; }
+  .info-row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px; line-height: 1.8;
+  }
+  .info-head {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 600; color: var(--accent-dark);
+    margin-bottom: 7px; letter-spacing: 0.03em;
+  }
+  .info-head svg { width: 15px; height: 15px; stroke: var(--accent-dark); flex-shrink: 0; }
+  .line-dot {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 50%;
+    color: #fff; font-size: 10px; font-weight: 700; line-height: 1;
+    margin-right: 4px; vertical-align: middle;
+    transform: translateY(-1px);
+  }
+
+  /* Notice */
+  .notice-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px 18px;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #46403c;
+  }
+
+  /* Account Tabs */
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+    max-width: 340px; margin: 0 auto 14px;
+  }
+  .tab-btn {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    min-height: 44px;
+    font-family: var(--font-sans); font-size: 13.5px; font-weight: 600;
+    color: var(--muted); cursor: pointer;
+  }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--accent-dark); }
+  .acc-list { max-width: 340px; margin: 0 auto; text-align: left; }
+  .acc-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 13px 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .acc-meta { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .acc-meta strong { display: block; font-size: 13.5px; color: var(--ink); }
+  .contact-grp { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent-dark); margin: 12px 0 6px; }
+  .contact-acts { display: flex; gap: 6px; flex-shrink: 0; }
+  .ico-act {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--bg);
+    color: var(--ink); display: grid; place-items: center;
+    text-decoration: none; cursor: pointer; font-size: 14px; padding: 0;
+  }
+  .ico-act:active { background: var(--soft); }
+  .copy-btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 4px; padding: 0 12px; min-height: 36px;
+    font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Guestbook */
+  .gb-list { text-align: left; max-width: 360px; margin: 16px auto 0; }
+  .gb-item {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .gb-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .gb-top strong { color: var(--ink); font-size: 13px; }
+  .gb-msg { font-size: 13.5px; line-height: 1.6; color: #3f3935; white-space: pre-wrap; }
+
+  /* RSVP */
+  .rsvp-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 18px;
+    text-align: left;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+  .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .seg-2 button {
+    min-height: 44px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--bg);
+    color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .seg-2 button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .field {
+    width: 100%; min-height: 44px;
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 0 12px; font-size: 14px; font-family: inherit;
+    background: #fff; color: var(--ink); margin-bottom: 10px;
+  }
+  textarea.field { padding: 12px; min-height: 82px; resize: vertical; }
+
+  /* Closing Photo */
+  .closing-photo {
+    width: 100%; max-width: 340px; margin: 0 auto 20px;
+    border-radius: 6px; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(44,40,37,0.1);
+  }
+  .closing-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; object-position: center 30%; }
+
+  .share-links {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    margin-top: 72px;
+  }
+  .share-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    background: none; border: none; color: #5b534d;
+    font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+    min-height: 40px; padding: 0 16px; cursor: pointer;
+  }
+  .share-btn:active { opacity: 0.6; }
+  .share-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  /* Bottom Floating Pill Bar */
+  .fab-bar {
+    position: fixed;
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 60;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(44,40,37,0.1);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+    padding: 6px 8px;
+    border-radius: 999px;
+  }
+  .fab-bar button, .fab-bar a {
+    border: none; background: transparent;
+    color: var(--ink);
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    padding: 0 12px; min-height: 36px;
+    border-radius: 999px; cursor: pointer;
+    text-decoration: none;
+    display: inline-flex; align-items: center;
+    white-space: nowrap;
+  }
+  .fab-bar .primary { background: var(--accent); color: #fff; }
+
+  /* Modals / Drawers */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(20,18,16,0.48);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .backdrop.show { display: flex; }
+  .sheet {
+    width: 100%; max-width: 460px;
+    background: var(--bg);
+    border-radius: 18px 18px 0 0;
+    padding: 22px 22px calc(24px + env(safe-area-inset-bottom));
+    max-height: 82dvh; overflow-y: auto;
+  }
+  .sheet h3 { margin: 0 0 14px; font-family: var(--font-serif); font-size: 17px; }
+  .sw-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .sw {
+    min-height: 40px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .sw i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .sw.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+  /* Lightbox */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 150;
+    background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #lightbox.show { display: flex; }
+  #lightbox img { max-width: 100%; max-height: 84dvh; border-radius: 4px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 200;
+    background: rgba(34,30,27,0.92); color: #fff;
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body class="locked">
+
+<canvas id="petals"></canvas>
+
+<!-- =============================================
+     OPENING — Photobooth Strip Dispenser (Ref #2)
+     ============================================= -->
+<div id="opening" role="dialog" aria-label="모바일 청첩장 오프닝">
+  <div class="op-kicker">WE ARE GETTING MARRIED!</div>
+  <h1 class="op-names">Yunjeong &amp;<br>Jeongho</h1>
+
+  <div class="dispenser" aria-hidden="true">
+    <div class="dispenser-cavity">
+      <div class="strip-wrap play" id="strip-wrap">
+        <div class="strip-cut"><img id="sc-1" src="cut-1.jpg" alt="포토부스 1컷"></div>
+        <div class="strip-cut"><img id="sc-2" src="cut-2.jpg" alt="포토부스 2컷"></div>
+        <div class="strip-cut"><img id="sc-3" src="cut-3.jpg" alt="포토부스 3컷"></div>
+        <div class="strip-cut"><img id="sc-4" src="cut-4.jpg" alt="포토부스 4컷"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="op-sub">You're Invited</div>
+  <button type="button" class="op-btn" id="open-inv-btn">OPEN YOUR INVITATION</button>
+  <button type="button" class="op-edit-cuts" id="btn-open-cuts">4컷 사진 직접 넣기</button>
+</div>
+
+<!-- =============================================
+     MAIN INVITATION BODY (Ref #1 Editorial Style)
+     ============================================= -->
+<main class="app-shell" id="main-inv">
+
+  <!-- HERO -->
+  <section class="hero reveal in">
+    <h2 class="hero-script">The Wedding day</h2>
+    <div class="hero-meta">
+      2027.04.11 SUN 11:30 AM<br>
+      서울시립대학교 자작마루
+    </div>
+
+    <div class="hero-envelope">
+      <div class="env-photo-slot">
+        <img id="hero-img" src="photo-main.jpg" alt="유윤정과 김정호 웨딩 사진">
+      </div>
+      <img class="env-front" id="env-front-img" src="exact-petal-env.png" alt="" aria-hidden="true">
+    </div>
+
+    <div class="hero-invite">Invite you to celebrate their marriage</div>
+    <div class="hero-names">Jeongho &amp; Yunjeong</div>
+  </section>
+
+  <!-- CALENDAR & LIVE D-DAY -->
+  <section class="reveal" id="sec-date">
+    <div class="cal-month">April 2027</div>
+    <div class="cal-grid" id="cal-grid" aria-label="2027년 4월 달력"></div>
+    <div class="countdown" aria-label="예식 디데이 카운트다운">
+      <div class="cd-item"><div class="cd-num" id="cd-d">0</div><div class="cd-lbl">DAYS</div></div>
+      <div class="cd-item"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">HOURS</div></div>
+      <div class="cd-item"><div class="cd-num" id="cd-m">00</div><div class="cd-lbl">MINS</div></div>
+      <div class="cd-item"><div class="cd-num" id="cd-s">00</div><div class="cd-lbl">SECS</div></div>
+    </div>
+  </section>
+
+  <!-- GREETING & PARENTS -->
+  <section class="reveal" id="sec-greet">
+    <div class="greet-title">함께하는 첫 페이지</div>
+    <div class="greet-body" id="greet-body">좋은 문장은 여러 번 읽어도
+매번 새롭다고 합니다.
+저희도 서로에게 그런 사람이 되어
+오래 읽히는 이야기를 쓰려 합니다.
+소중한 날 따뜻한 축복으로
+저희의 첫 장을 함께 열어 주세요.</div>
+
+    <div class="family-box" aria-label="양가 혼주">
+      <span class="fam-parents">김홍규 · 탁정희</span><span class="fam-ui">의</span><span class="fam-role">아들</span><span class="fam-name">김정호</span>
+      <span class="fam-parents">유국용 · 이길명</span><span class="fam-ui">의</span><span class="fam-role">딸</span><span class="fam-name">유윤정</span>
+    </div>
+
+    <button type="button" class="btn-taupe" id="btn-contact">연락하기</button>
+  </section>
+
+  <!-- INTERVIEW -->
+  <section class="reveal" id="sec-interview">
+    <div class="oval-tag">INTERVIEW</div>
+    <div style="font-family:var(--font-script);font-style:italic;font-size:15px;color:var(--accent-dark);margin:-10px 0 18px;">Jeongho and Yunjeong's Interview</div>
+    <button type="button" class="btn-taupe" id="btn-toggle-iv" style="max-width:220px;margin-bottom:4px;">정호 ෆ 윤정</button>
+    <div class="iv-list" id="iv-list" style="display:none;margin-top:18px;">
+      <div class="iv-item open">
+        <button type="button" class="iv-q"><span>Q. 하객분들께 감사의 한마디</span><span class="iv-plus">+</span></button>
+        <div class="iv-a">바쁘신 와중에도 저희의 소중한 날을 함께해 주셔서 진심으로 감사합니다. 앞으로 두 사람이 함께 만들어갈 시간을 따뜻하게 지켜봐 주시고 서로 아끼고 배려하며 행복하게 잘 살아가겠습니다.</div>
+      </div>
+      <div class="iv-item">
+        <button type="button" class="iv-q"><span>Q. 신혼여행은 어디로 떠나나요?</span><span class="iv-plus">+</span></button>
+        <div class="iv-a">하와이로 떠납니다! 아름다운 바다와 여유로운 풍경을 만끽할 생각에 벌써부터 설렙니다. 맛있는 것도 많이 먹고 새로운 풍경과 함께 행복한 추억 가득 만들고 오겠습니다!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="reveal" id="sec-gallery">
+    <div class="oval-tag">GALLERY</div>
+    <div class="gal-grid" id="gal-grid"></div>
+    <div class="gal-actions">
+      <label class="gal-upload-btn">
+        + 사진 추가하기
+        <input type="file" id="gal-upload" accept="image/*" multiple>
+      </label>
+      <button type="button" class="btn-ghost" id="btn-gal-edit">사진 정리</button>
+    </div>
+  </section>
+
+  <!-- LOCATION & GETTING HERE -->
+  <section class="reveal" id="sec-location">
+    <div class="oval-tag">LOCATION</div>
+    <div class="loc-name">서울시립대학교 자작마루 (야외웨딩)</div>
+    <div class="loc-sub">서울시 동대문구 서울시립대로 163</div>
+
+    <div class="map-card">
+      <svg class="map-svg" viewBox="0 0 360 220" aria-label="서울시립대학교 자작마루 약도">
+        <rect width="360" height="220" fill="#fbfaf8"/>
+        <!-- roads -->
+        <path d="M0,166 L360,136" stroke="#e2dcd3" stroke-width="14" fill="none"/>
+        <path d="M88,0 L124,220" stroke="#e8e3db" stroke-width="10" fill="none"/>
+        <path d="M242,0 L236,220" stroke="#e8e3db" stroke-width="10" fill="none"/>
+        <path d="M124,78 L286,62" stroke="#ebe6de" stroke-width="8" fill="none"/>
+        <!-- campus area -->
+        <rect x="134" y="42" width="144" height="90" rx="14" fill="#eef0ec" stroke="#d5dad1" stroke-width="1.5"/>
+        <text x="206" y="70" font-size="11" fill="#5e6a5c" text-anchor="middle" font-family="Pretendard, sans-serif">서울시립대학교</text>
+        <!-- pin -->
+        <circle cx="206" cy="96" r="10" fill="var(--accent)"/>
+        <circle cx="206" cy="96" r="4" fill="#fff"/>
+        <text x="206" y="121" font-size="11.5" font-weight="700" fill="#2c2825" text-anchor="middle" font-family="Pretendard, sans-serif">자작마루</text>
+        <!-- stations -->
+        <circle cx="76" cy="160" r="6" fill="#4f6d9a"/>
+        <text x="76" y="182" font-size="10.5" fill="#4a4540" text-anchor="middle">청량리역 4·5번</text>
+        <circle cx="288" cy="40" r="6" fill="#4f6d9a"/>
+        <text x="288" y="28" font-size="10.5" fill="#4a4540" text-anchor="middle">회기역 2번</text>
+        <circle cx="308" cy="142" r="6" fill="#7c5ca8"/>
+        <text x="308" y="166" font-size="10.5" fill="#4a4540" text-anchor="middle">답십리역 3번</text>
+      </svg>
+    </div>
+
+    <div class="map-btns">
+      <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%8C%80%ED%95%99%EA%B5%90%20%EC%9E%90%EC%9E%91%EB%A7%88%EB%A3%A8" target="_blank" rel="noopener">
+        <span class="app-ico" style="background:#03c75a;">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1.2a3.3 3.3 0 0 0-3.3 3.3c0 2.4 3.3 6.3 3.3 6.3s3.3-3.9 3.3-6.3A3.3 3.3 0 0 0 6 1.2zm0 4.5a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z" fill="#fff"/></svg>
+        </span>네이버지도
+      </a>
+      <a href="https://tmap.life/db498d32" target="_blank" rel="noopener">
+        <span class="app-ico" style="background:#ffffff;border:1px solid rgba(0,0,0,0.08);">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 2.5h8v2H7v5.5H5V4.5H2v-2z" fill="#0064ff"/></svg>
+        </span>티맵
+      </a>
+      <a href="https://map.kakao.com/link/search/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%8C%80%ED%95%99%EA%B5%90%20%EC%9E%90%EC%9E%91%EB%A7%88%EB%A3%A8" target="_blank" rel="noopener">
+        <span class="app-ico" style="background:#fee500;">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1.3a3.2 3.2 0 0 0-3.2 3.2c0 2.3 3.2 6.1 3.2 6.1s3.2-3.8 3.2-6.1A3.2 3.2 0 0 0 6 1.3zm0 4.4a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z" fill="#191919"/></svg>
+        </span>카카오맵
+      </a>
+    </div>
+
+    <div class="oval-tag" style="margin-top:56px;">GETTING HERE</div>
+    <div class="info-list">
+      <div class="info-row">
+        <div class="info-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 17l-2 4M15 17l2 4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>
+          <span>지하철 · 버스</span>
+        </div>
+        <span class="line-dot" style="background:#0052a4;">1</span><b>청량리역 4/5번 출구</b> → 환승센터 3번 승강장 (420 · 720 · 2230 · 3216번) 승차 → 떡전교앞 하차<br>
+        <span class="line-dot" style="background:#0052a4;">1</span><b>회기역 2번 출구</b> → 도보 약 19분<br>
+        <span class="line-dot" style="background:#996cac;">5</span><b>답십리역 3번 출구</b> → 마을버스 (동대문 05) 승차 → 시립대입구 하차
+      </div>
+      <div class="info-row">
+        <div class="info-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 16V8h4a2.5 2.5 0 0 1 0 5H9"/></svg>
+          <span>주차 안내</span>
+        </div>
+        · 신랑/신부 측에서 <b>2시간 무료 주차권</b> 제공<br>
+        · 시립대 정문 진입 후 교내 모든 주차장 이용 가능<br>
+        <span style="display:inline-block;padding-left:10px;">(건설공학관 · 21세기관 · 미디어관)</span><br>
+        <span style="color:var(--accent-dark);font-size:12.5px;">※ 무료 주차를 위해 축의대에서 주차권을 반드시 받아 가시기 바랍니다.</span>
+      </div>
+      <div class="info-row">
+        <div class="info-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11.5a7 7 0 0 1 14 0C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg>
+          <span>주소</span>
+        </div>
+        <span id="addr-txt">서울시 동대문구 서울시립대로 163 서울시립대학교 자작마루</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTICE -->
+  <section class="reveal" id="sec-notice">
+    <div class="oval-tag">NOTICE</div>
+    <div class="notice-card" style="max-width:360px;margin:0 auto;">
+      <div style="font-weight:600;color:var(--accent-dark);margin-bottom:12px;">야외 웨딩 안내</div>
+      본 예식은 야외 공간에서 진행되오니<br>
+      참석에 참고 부탁드립니다.<br><br>
+      귀한 발걸음으로 저희의 소중한 순간을<br>
+      함께해 주시는 모든 분들께 진심으로 감사드립니다.
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section class="reveal" id="sec-account">
+    <div class="oval-tag">ACCOUNT</div>
+    <p style="font-size:13px;color:var(--muted);margin:-8px 0 18px;">마음 전하실 곳</p>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-side="groom">신랑측</button>
+      <button type="button" class="tab-btn" data-side="bride">신부측</button>
+    </div>
+    <div class="acc-list" id="acc-list"></div>
+  </section>
+
+  <!-- GUESTBOOK -->
+  <section class="reveal" id="sec-guestbook">
+    <div class="oval-tag">GUESTBOOK</div>
+    <p style="font-size:13px;color:var(--muted);margin:-8px 0 16px;">축하의 메시지를 남겨 주세요</p>
+    <button type="button" class="btn-taupe" id="btn-open-gb">작성하기</button>
+    <div class="gb-list" id="gb-list"></div>
+  </section>
+
+  <!-- RSVP -->
+  <section class="reveal" id="sec-rsvp">
+    <div class="oval-tag">RSVP</div>
+    <p style="font-size:13px;color:var(--muted);margin:-8px 0 16px;">신랑·신부에게 참석 의사를 미리 전달할 수 있어요</p>
+    <div class="rsvp-card">
+      <div class="seg-2" id="rsvp-side">
+        <button type="button" data-v="신랑측" class="active">신랑측</button>
+        <button type="button" data-v="신부측">신부측</button>
+      </div>
+      <div class="seg-2" id="rsvp-go">
+        <button type="button" data-v="참석" class="active">참석</button>
+        <button type="button" data-v="불참석">불참석</button>
+      </div>
+      <input class="field" id="rsvp-name" placeholder="성함">
+      <input class="field" id="rsvp-phone" placeholder="연락처 (선택)">
+      <div class="seg-2" id="rsvp-meal">
+        <button type="button" data-v="식사함" class="active">식사 참여</button>
+        <button type="button" data-v="식사안함">식사 안 함</button>
+      </div>
+      <button type="button" class="btn-taupe" style="max-width:100%;" id="btn-rsvp-save">전달하기</button>
+    </div>
+  </section>
+
+  <!-- PHOTOBOX -->
+  <section class="reveal" id="sec-photobox">
+    <div class="oval-tag">PHOTOBOX</div>
+    <p style="font-size:13px;color:var(--muted);margin:-8px 0 16px;">오늘의 순간을 남겨 주세요. 압축 없이 원본 화질 그대로 신랑·신부에게 전달됩니다.</p>
+    <input class="field" id="pb-uploader" placeholder="올린 분 이름 (선택)" style="max-width:280px;margin:0 auto 10px;display:block;text-align:center;">
+    <label class="gal-upload-btn" id="pb-upload-label" style="background:var(--accent);color:#fff;border:none;width:100%;max-width:280px;min-height:46px;margin:0 auto;">
+      원본 사진 올리기
+      <input type="file" id="pb-upload" accept="image/*" multiple>
+    </label>
+    <div id="pb-status" style="font-size:12.5px;color:var(--muted);margin-top:10px;min-height:18px;"></div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="reveal" style="padding-bottom:28px;">
+    <div class="closing-photo">
+      <img id="closing-img" src="photo-main.jpg" alt="유윤정 김정호 마무리 사진">
+    </div>
+    <div class="hero-names" style="font-size:18px;margin-bottom:6px;">Yunjeong &amp; Jeongho</div>
+    <div style="font-size:11.5px;letter-spacing:0.16em;color:var(--muted);">2027 . 04 . 11</div>
+
+    <div class="share-links">
+      <button type="button" class="share-btn" id="btn-share-kakao">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.8 6.7-.2.8-.8 2.9-.9 3.3-.1.5.2.5.4.4.2-.1 2.9-2 4.1-2.8.5.1 1.1.1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>
+        카카오톡 공유하기
+      </button>
+      <button type="button" class="share-btn" id="btn-copy-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>
+        링크 복사
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Bottom Bar -->
+<nav class="fab-bar" aria-label="빠른 메뉴">
+  <button type="button" id="btn-replay">오프닝</button>
+  <button type="button" id="btn-jump-loc">오시는 길</button>
+  <button type="button" id="btn-jump-acc">마음 전하기</button>
+  <button type="button" class="primary" id="btn-customize">꾸미기</button>
+</nav>
+
+<!-- Contact Modal -->
+<div class="backdrop" id="modal-contact">
+  <div class="sheet">
+    <h3>연락하기</h3>
+    <div id="contact-body"></div>
+    <button type="button" class="btn-ghost" style="width:100%;margin-top:10px;" data-close="modal-contact">닫기</button>
+  </div>
+</div>
+
+<!-- Guestbook Modal -->
+<div class="backdrop" id="modal-gb">
+  <div class="sheet">
+    <h3>방명록 남기기</h3>
+    <input class="field" id="gb-name" placeholder="작성자 이름">
+    <textarea class="field" id="gb-text" placeholder="따뜻한 축하 메시지를 적어 주세요"></textarea>
+    <button type="button" class="btn-taupe" style="max-width:100%;" id="btn-gb-save">등록하기</button>
+    <button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" data-close="modal-gb">닫기</button>
+  </div>
+</div>
+
+<!-- Customize Drawer -->
+<div class="backdrop" id="modal-custom">
+  <div class="sheet">
+    <h3>청첩장 꾸미기</h3>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">첫 화면 봉투 스타일</div>
+    <div class="seg-2" style="margin-bottom:16px;" id="env-style-seg">
+      <button type="button" class="active" data-s="heart">하트 은박 봉투</button>
+      <button type="button" data-s="petal">한지 무지 봉투</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">배경 컬러</div>
+    <div class="sw-row" id="bg-swatches">
+      <button type="button" class="sw active" data-b="ivory"><i style="background:#f6f3ee;border:1px solid rgba(0,0,0,0.15)"></i>아이보리</button>
+      <button type="button" class="sw" data-b="white"><i style="background:#ffffff;border:1px solid rgba(0,0,0,0.18)"></i>화이트</button>
+      <button type="button" class="sw" data-b="black"><i style="background:#171719"></i>블랙</button>
+      <button type="button" class="sw" data-b="pink"><i style="background:#f6dce1"></i>핑크</button>
+      <button type="button" class="sw" data-b="butter"><i style="background:#f7e9c2"></i>버터</button>
+      <button type="button" class="sw" data-b="mint"><i style="background:#d6ebe0"></i>민트</button>
+      <button type="button" class="sw" data-b="sky"><i style="background:#d5e4f0"></i>블루</button>
+      <button type="button" class="sw" data-b="lavender"><i style="background:#e2daf0"></i>라벤더</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">포인트 컬러</div>
+    <div class="sw-row" id="theme-swatches">
+      <button type="button" class="sw active" data-t="taupe"><i style="background:#a18b7f"></i>웜 토프</button>
+      <button type="button" class="sw" data-t="forest"><i style="background:#3d5a47"></i>딥 그린</button>
+      <button type="button" class="sw" data-t="burgundy"><i style="background:#8f3a42"></i>딥 버건디</button>
+      <button type="button" class="sw" data-t="blue"><i style="background:#68839a"></i>더스티 블루</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">대표 사진 · 마지막 사진 변경</div>
+    <div class="seg-2" style="margin-bottom:8px;">
+      <label class="gal-upload-btn" style="width:100%;">
+        첫 번째 사진 바꾸기
+        <input type="file" id="hero-upload" accept="image/*">
+      </label>
+      <label class="gal-upload-btn" style="width:100%;">
+        마지막 사진 바꾸기
+        <input type="file" id="closing-upload" accept="image/*">
+      </label>
+    </div>
+    <button type="button" class="btn-ghost" style="width:100%;min-height:38px;font-size:12px;margin-bottom:14px;" id="btn-reset-main">대표 · 마지막 기본 사진으로 되돌리기</button>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">오프닝 포토부스 4컷 사진 넣기 (자동 흑백 필름 보정)</div>
+    <div class="cut-grid">
+      <label class="cut-slot"><img id="pv-1" src="cut-1.jpg" alt="1컷"><span>1컷</span><input type="file" accept="image/*" data-cut="1"></label>
+      <label class="cut-slot"><img id="pv-2" src="cut-2.jpg" alt="2컷"><span>2컷</span><input type="file" accept="image/*" data-cut="2"></label>
+      <label class="cut-slot"><img id="pv-3" src="cut-3.jpg" alt="3컷"><span>3컷</span><input type="file" accept="image/*" data-cut="3"></label>
+      <label class="cut-slot"><img id="pv-4" src="cut-4.jpg" alt="4컷"><span>4컷</span><input type="file" accept="image/*" data-cut="4"></label>
+    </div>
+    <button type="button" class="btn-ghost" style="width:100%;min-height:38px;font-size:12px;margin-bottom:14px;" id="btn-reset-cuts">4컷 기본 사진으로 되돌리기</button>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">효과 설정</div>
+    <div class="seg-2" id="petal-toggle">
+      <button type="button" data-p="on" class="active">꽃잎 흩날림 ON</button>
+      <button type="button" data-p="off">OFF</button>
+    </div>
+    <a href="prompt:이 모바일 청첩장에 계좌번호랑 추가 사진, 인터뷰 내용을 넣고 싶어요." style="display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:6px;background:var(--accent);color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;margin-top:10px;">라부에게 정보/사진 채워달라고 하기</a>
+    <button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" data-close="modal-custom">닫기</button>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" role="dialog" aria-label="사진 크게 보기">
+  <img id="lb-img" src="" alt="">
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  const LS = {
+    theme: 'mc_theme',
+    petals: 'mc_petals',
+    gb: 'mc_guestbook',
+    rsvp: 'mc_rsvp',
+  };
+  const showToast = (msg) => {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  };
+
+  /* Opening screen */
+  const opening = document.getElementById('opening');
+  const stripWrap = document.getElementById('strip-wrap');
+  const enterMain = () => {
+    opening.classList.add('hide');
+    document.body.classList.remove('locked');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  document.getElementById('open-inv-btn').addEventListener('click', enterMain);
+  /* Hero & Closing custom photo uploaders (saved in localStorage) */
+  const heroImg = document.getElementById('hero-img');
+  const closingImg = document.getElementById('closing-img');
+  const sHero = localStorage.getItem('mc_hero_img');
+  const sClose = localStorage.getItem('mc_closing_img');
+  if (sHero) heroImg.src = sHero;
+  if (sClose) closingImg.src = sClose;
+  const bindMainImg = (inpId, imgEl, key, label) => {
+    document.getElementById(inpId).addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const maxW = 900;
+          const sc = Math.min(1, maxW / im.width);
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(im.width * sc);
+          cv.height = Math.round(im.height * sc);
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+          const url = cv.toDataURL('image/jpeg', 0.82);
+          try { localStorage.setItem(key, url); } catch {}
+          imgEl.src = url;
+          showToast(`${label}이 변경되었어요!`);
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+      e.target.value = '';
+    });
+  };
+  bindMainImg('hero-upload', heroImg, 'mc_hero_img', '첫 번째 사진');
+  bindMainImg('closing-upload', closingImg, 'mc_closing_img', '마지막 사진');
+  document.getElementById('btn-reset-main').addEventListener('click', () => {
+    localStorage.removeItem('mc_hero_img');
+    localStorage.removeItem('mc_closing_img');
+    heroImg.src = 'photo-main.jpg';
+    closingImg.src = 'photo-main.jpg';
+    showToast('기본 사진으로 되돌렸어요');
+  });
+
+  document.getElementById('btn-open-cuts').addEventListener('click', () => openModal('modal-custom'));
+  /* 4-Cut Photobooth custom photo uploader (saved in localStorage) */
+  const applyCut = (idx, src) => {
+    const sc = document.getElementById(`sc-${idx}`);
+    const pv = document.getElementById(`pv-${idx}`);
+    if (sc) sc.src = src;
+    if (pv) pv.src = src;
+  };
+  for (let i = 1; i <= 4; i++) {
+    const saved = localStorage.getItem(`mc_cut_${i}`);
+    if (saved) applyCut(i, saved);
+  }
+  document.querySelectorAll('.cut-slot input[data-cut]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const idx = inp.dataset.cut;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const cv = document.createElement('canvas');
+          const sz = 420;
+          cv.width = sz; cv.height = sz;
+          const ctx = cv.getContext('2d');
+          const s = Math.min(im.width, im.height);
+          const sx = (im.width - s) / 2, sy = (im.height - s) / 2;
+          ctx.drawImage(im, sx, sy, s, s, 0, 0, sz, sz);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.8);
+          try { localStorage.setItem(`mc_cut_${idx}`, dataUrl); } catch {}
+          applyCut(idx, dataUrl);
+          stripWrap.classList.remove('play');
+          void stripWrap.offsetWidth;
+          stripWrap.classList.add('play');
+          showToast(`${idx}컷 사진이 반영되었어요!`);
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    });
+  });
+  document.getElementById('btn-reset-cuts').addEventListener('click', () => {
+    for (let i = 1; i <= 4; i++) {
+      localStorage.removeItem(`mc_cut_${i}`);
+      applyCut(i, `cut-${i}.jpg`);
+    }
+    showToast('4컷 기본 사진으로 되돌렸어요');
+  });
+  document.getElementById('btn-replay').addEventListener('click', () => {
+    opening.classList.remove('hide');
+    document.body.classList.add('locked');
+    stripWrap.classList.remove('play');
+    void stripWrap.offsetWidth;
+    stripWrap.classList.add('play');
+  });
+
+  /* Calendar: April 2027 (Apr 1 = Thursday, 30 days) */
+  const cal = document.getElementById('cal-grid');
+  ['S','M','T','W','T','F','S'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-head'; el.textContent = d;
+    cal.appendChild(el);
+  });
+  for (let i = 0; i < 4; i++) {
+    const e = document.createElement('div'); e.className = 'cal-cell'; cal.appendChild(e);
+  }
+  for (let d = 1; d <= 30; d++) {
+    const e = document.createElement('div');
+    const dow = (4 + d - 1) % 7;
+    e.className = 'cal-cell' + (dow === 0 ? ' sun' : '') + (d === 11 ? ' wedding' : '');
+    e.textContent = d;
+    if (d === 11) {
+      e.innerHTML = `<span style="position:relative;z-index:2">${d}</span>
+        <svg class="cal-heart" viewBox="0 0 44 40" fill="none" aria-hidden="true">
+          <path d="M22 35 C9 26 5 18 7 11 C9 5 16 5 22 12 C28 5 35 5 37 11 C39 18 35 26 22 35 Z" stroke="var(--accent-dark)" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>`;
+    }
+    cal.appendChild(e);
+  }
+
+  /* Live D-day Countdown -> 2027-04-11 11:30:00 KST */
+  const target = new Date('2027-04-11T11:30:00+09:00').getTime();
+  const tick = () => {
+    let diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+    const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+    const m = Math.floor(diff / 60000); diff -= m * 60000;
+    const s = Math.floor(diff / 1000);
+    document.getElementById('cd-d').textContent = d;
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+  };
+  tick(); setInterval(tick, 1000);
+
+  /* Scroll Reveal */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* Interview Toggle & Accordion */
+  const ivList = document.getElementById('iv-list');
+  document.getElementById('btn-toggle-iv').addEventListener('click', () => {
+    const open = ivList.style.display === 'none';
+    ivList.style.display = open ? 'block' : 'none';
+  });
+  document.querySelectorAll('.iv-q').forEach(btn => {
+    btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+  });
+
+  /* Gallery + Lightbox + Editable Add/Delete (saved in localStorage) */
+  const GAL_KEY = 'mc_gallery_items';
+  const DEFAULT_GAL = ['photo-main.jpg', 'gal-1.jpg', 'gal-2.jpg', 'cut-1.jpg'];
+  const galGrid = document.getElementById('gal-grid');
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lb-img');
+  const loadGal = () => {
+    try {
+      const s = localStorage.getItem(GAL_KEY);
+      if (s) return JSON.parse(s);
+    } catch {}
+    return [...DEFAULT_GAL];
+  };
+  let galItems = loadGal();
+  const saveGal = () => { try { localStorage.setItem(GAL_KEY, JSON.stringify(galItems)); } catch {} };
+  const renderGal = () => {
+    galGrid.innerHTML = '';
+    galItems.forEach((src, i) => {
+      const b = document.createElement('div');
+      b.className = 'gal-tile';
+      b.innerHTML = `<img src="${src}" alt="웨딩 갤러리 사진"><button type="button" class="gal-del" aria-label="사진 삭제">×</button>`;
+      b.querySelector('img').addEventListener('click', () => {
+        if (galGrid.classList.contains('editing')) return;
+        lbImg.src = src; lb.classList.add('show');
+      });
+      b.querySelector('.gal-del').addEventListener('click', (e) => {
+        e.stopPropagation();
+        galItems.splice(i, 1);
+        saveGal(); renderGal();
+        showToast('사진을 삭제했어요');
+      });
+      galGrid.appendChild(b);
+    });
+  };
+  renderGal();
+  lb.addEventListener('click', () => lb.classList.remove('show'));
+  const editGalBtn = document.getElementById('btn-gal-edit');
+  editGalBtn.addEventListener('click', () => {
+    const on = galGrid.classList.toggle('editing');
+    editGalBtn.textContent = on ? '정리 완료' : '사진 정리';
+  });
+
+  const handleUpload = (input) => {
+    input.addEventListener('change', () => {
+      [...input.files].forEach(file => {
+        const fr = new FileReader();
+        fr.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const maxW = 720;
+            const sc = Math.min(1, maxW / im.width);
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(im.width * sc);
+            cv.height = Math.round(im.height * sc);
+            cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+            galItems.push(cv.toDataURL('image/jpeg', 0.8));
+            saveGal(); renderGal();
+            showToast('사진이 갤러리에 추가되었어요');
+          };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      });
+      input.value = '';
+    });
+  };
+  handleUpload(document.getElementById('gal-upload'));
+
+  /* Live Backend — Google Sheets + Original Full-Res Google Drive */
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyd8czx_eWpwzWGaI9leVM1_DkPwQZL8PhGzzEcQ719RoPTqgkmIcSDMjLSS3QUIyZ8/exec';
+  const postToSheet = async (payload) => {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    try { return await res.json(); } catch { return { ok: true }; }
+  };
+
+  /* Guest Photo Upload — 100% Uncompressed Original File Bytes -> Google Drive */
+  const pbInput = document.getElementById('pb-upload');
+  const pbStatus = document.getElementById('pb-status');
+  const pbLabel = document.getElementById('pb-upload-label');
+  const readFileRawBase64 = (file) => new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const s = String(fr.result || '');
+      const idx = s.indexOf(',');
+      resolve(idx >= 0 ? s.slice(idx + 1) : s);
+    };
+    fr.onerror = () => reject(new Error('파일을 읽지 못했어요'));
+    fr.readAsDataURL(file);
+  });
+  pbInput.addEventListener('change', async () => {
+    const files = Array.from(pbInput.files || []);
+    if (!files.length) return;
+    const uploader = (document.getElementById('pb-uploader').value || '').trim();
+    pbLabel.style.opacity = '0.6';
+    pbLabel.style.pointerEvents = 'none';
+    let okCount = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      pbStatus.textContent = `원본 사진 올리는 중… (${i + 1} / ${files.length})`;
+      try {
+        const dataBase64 = await readFileRawBase64(f);
+        const res = await postToSheet({
+          type: 'photo',
+          uploader,
+          fileName: f.name || `photo_${Date.now()}.jpg`,
+          mimeType: f.type || 'image/jpeg',
+          dataBase64,
+        });
+        if (res && res.ok !== false) okCount++;
+      } catch {
+        // continue remaining files
+      }
+    }
+    pbLabel.style.opacity = '';
+    pbLabel.style.pointerEvents = '';
+    pbInput.value = '';
+    if (okCount === files.length) {
+      pbStatus.textContent = `${okCount}장의 사진이 원본 화질 그대로 전달되었어요. 감사합니다!`;
+      showToast('원본 화질 그대로 저장되었어요');
+    } else if (okCount > 0) {
+      pbStatus.textContent = `${files.length}장 중 ${okCount}장이 저장되었어요. 나머지는 다시 시도해 주세요.`;
+    } else {
+      pbStatus.textContent = '전송에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      showToast('업로드에 실패했어요');
+    }
+  });
+
+  /* Contact Modal — Groom & Bride + Both Parents (Tel + SMS) */
+  const contacts = [
+    { group: '신랑측', list: [
+      { role: '신랑', name: '김정호', phone: '' },
+      { role: '아버지', name: '김홍규', phone: '' },
+      { role: '어머니', name: '탁정희', phone: '' },
+    ]},
+    { group: '신부측', list: [
+      { role: '신부', name: '유윤정', phone: '+821090717490', display: '010-9071-7490' },
+      { role: '아버지', name: '유국용', phone: '' },
+      { role: '어머니', name: '이길명', phone: '' },
+    ]},
+  ];
+  const telSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6.3 6.3l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6A2 2 0 0 1 22 16.9z"/></svg>';
+  const smsSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const cBody = document.getElementById('contact-body');
+  cBody.innerHTML = contacts.map(g => `
+    <div class="contact-grp">${g.group}</div>
+    ${g.list.map(p => `
+      <div class="acc-row">
+        <div class="acc-meta"><strong>${p.role} ${p.name}</strong>${p.display || '번호 추가 전'}</div>
+        <div class="contact-acts">
+          ${p.phone
+            ? `<a class="ico-act" href="tel:${p.phone}" aria-label="${p.name} 전화">${telSvg}</a><a class="ico-act" href="sms:${p.phone}" aria-label="${p.name} 문자">${smsSvg}</a>`
+            : `<button type="button" class="ico-act no-num" aria-label="${p.name} 전화">${telSvg}</button><button type="button" class="ico-act no-num" aria-label="${p.name} 문자">${smsSvg}</button>`}
+        </div>
+      </div>`).join('')}
+  `).join('');
+  cBody.querySelectorAll('.no-num').forEach(b => b.addEventListener('click', () => showToast('번호를 채팅으로 알려 주시면 바로 연결해 드릴게요')));
+
+  /* Accounts */
+  const accounts = {
+    groom: [
+      { role: '신랑 김정호', info: '은행 · 계좌번호를 추가해 주세요', num: '' },
+      { role: '아버지 김홍규', info: '은행 · 계좌번호를 추가해 주세요', num: '' },
+      { role: '어머니 탁정희', info: '은행 · 계좌번호를 추가해 주세요', num: '' },
+    ],
+    bride: [
+      { role: '신부 유윤정', info: '하나은행 26789153431607', num: '26789153431607' },
+      { role: '아버지 유국용', info: '은행 · 계좌번호를 추가해 주세요', num: '' },
+      { role: '어머니 이길명', info: '은행 · 계좌번호를 추가해 주세요', num: '' },
+    ]
+  };
+  const accList = document.getElementById('acc-list');
+  const renderAcc = (side) => {
+    accList.innerHTML = accounts[side].map(a => `
+      <div class="acc-row">
+        <div class="acc-meta"><strong>${a.role}</strong>${a.info}</div>
+        <button type="button" class="copy-btn" data-num="${a.num}" data-role="${a.role}">${a.num ? '복사' : '안내'}</button>
+      </div>`).join('');
+    accList.querySelectorAll('.copy-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const num = b.dataset.num;
+        if (!num) { showToast('계좌번호는 채팅으로 알려 주시면 바로 넣어 드릴게요'); return; }
+        const ta = document.createElement('textarea');
+        ta.value = num; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        showToast(ok ? `계좌번호가 복사되었어요 (${num})` : `계좌번호: ${num}`);
+      });
+    });
+  };
+  renderAcc('groom');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderAcc(btn.dataset.side);
+    });
+  });
+
+  /* Guestbook (Live Google Sheet + local fallback) */
+  const gbListEl = document.getElementById('gb-list');
+  const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const loadGB = () => {
+    try { return JSON.parse(localStorage.getItem(LS.gb) || '[]'); } catch { return []; }
+  };
+  const renderGB = (list) => {
+    const items = Array.isArray(list) ? list : loadGB();
+    if (!items.length) {
+      gbListEl.innerHTML = '<div style="text-align:center;font-size:13px;color:var(--muted);padding:12px 0;">가장 먼저 축하 인사를 남겨 주세요</div>';
+      return;
+    }
+    gbListEl.innerHTML = items.map(it => `
+      <div class="gb-item">
+        <div class="gb-top"><strong>${escHtml(it.name)}</strong><span>${escHtml((it.date || '').slice(0, 16))}</span></div>
+        <div class="gb-msg">${escHtml(it.msg)}</div>
+      </div>`).join('');
+  };
+  const refreshGBFromServer = async () => {
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.guestbook)) {
+        localStorage.setItem(LS.gb, JSON.stringify(data.guestbook));
+        renderGB(data.guestbook);
+        return;
+      }
+    } catch {}
+    renderGB();
+  };
+  renderGB();
+  refreshGBFromServer();
+  document.getElementById('btn-gb-save').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-gb-save');
+    const name = document.getElementById('gb-name').value.trim();
+    const msg = document.getElementById('gb-text').value.trim();
+    if (!name || !msg) { showToast('이름과 메시지를 입력해 주세요'); return; }
+    btn.disabled = true; btn.textContent = '등록 중…';
+    try {
+      await postToSheet({ type: 'guestbook', name, msg });
+      const now = new Date();
+      const arr = loadGB();
+      arr.unshift({ name, msg, date: `${now.getMonth()+1}.${now.getDate()}` });
+      localStorage.setItem(LS.gb, JSON.stringify(arr));
+      document.getElementById('gb-name').value = '';
+      document.getElementById('gb-text').value = '';
+      document.getElementById('modal-gb').classList.remove('show');
+      renderGB(arr);
+      refreshGBFromServer();
+      showToast('방명록이 등록되었어요');
+    } catch {
+      showToast('저장 중 오류가 났어요. 다시 시도해 주세요');
+    } finally {
+      btn.disabled = false; btn.textContent = '등록하기';
+    }
+  });
+
+  /* RSVP (Live Google Sheet) */
+  const wireSeg = (id) => {
+    const g = document.getElementById(id);
+    g.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        g.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+      });
+    });
+  };
+  wireSeg('rsvp-side'); wireSeg('rsvp-go'); wireSeg('rsvp-meal');
+  document.getElementById('btn-rsvp-save').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-rsvp-save');
+    const name = document.getElementById('rsvp-name').value.trim();
+    if (!name) { showToast('성함을 입력해 주세요'); return; }
+    const getActive = id => document.querySelector(`#${id} .active`).dataset.v;
+    const phone = document.getElementById('rsvp-phone').value.trim();
+    const entry = {
+      type: 'rsvp',
+      side: getActive('rsvp-side'),
+      attend: getActive('rsvp-go'),
+      count: '1',
+      meal: getActive('rsvp-meal'),
+      name,
+      note: phone ? `연락처: ${phone}` : '',
+    };
+    btn.disabled = true; btn.textContent = '전달 중…';
+    try {
+      await postToSheet(entry);
+      const arr = (() => { try { return JSON.parse(localStorage.getItem(LS.rsvp) || '[]'); } catch { return []; } })();
+      arr.unshift(entry);
+      localStorage.setItem(LS.rsvp, JSON.stringify(arr));
+      document.getElementById('rsvp-name').value = '';
+      document.getElementById('rsvp-phone').value = '';
+      showToast('참석 여부가 신랑·신부에게 전달되었어요');
+    } catch {
+      showToast('전송 중 오류가 났어요. 다시 시도해 주세요');
+    } finally {
+      btn.disabled = false; btn.textContent = '전달하기';
+    }
+  });
+
+  /* Share / Copy Link (safe inside Pickle app & on external web URL) */
+  const shareTitle = '유윤정 · 김정호 결혼식에 초대합니다';
+  const shareText = '2027년 4월 11일 일요일 오전 11시 30분 · 서울시립대학교 자작마루 (야외웨딩)';
+  document.getElementById('btn-share-kakao').addEventListener('click', () => {
+    const isWeb = /^https?:/.test(location.href);
+    if (navigator.share && isWeb) {
+      navigator.share({ title: shareTitle, text: shareText, url: location.href }).catch(() => {});
+    } else {
+      showToast('상단 ⋯ → 공유에서 보기 전용 링크를 카카오톡으로 보낼 수 있어요');
+    }
+  });
+  document.getElementById('btn-copy-link').addEventListener('click', () => {
+    const isWeb = /^https?:/.test(location.href);
+    if (isWeb) {
+      showToast('주소창의 링크를 복사해 공유해 주세요');
+    } else {
+      showToast('상단 ⋯ → 공유에서 보기 전용 링크를 복사해 주세요');
+    }
+  });
+
+  /* Modals & Navigation */
+  const openModal = id => document.getElementById(id).classList.add('show');
+  document.getElementById('btn-contact').addEventListener('click', () => openModal('modal-contact'));
+  document.getElementById('btn-open-gb').addEventListener('click', () => openModal('modal-gb'));
+  document.getElementById('btn-customize').addEventListener('click', () => openModal('modal-custom'));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.remove('show')));
+  document.querySelectorAll('.backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('show'); }));
+  document.getElementById('btn-jump-loc').addEventListener('click', () => { enterMain(); document.getElementById('sec-location').scrollIntoView({ behavior: 'smooth' }); });
+  document.getElementById('btn-jump-acc').addEventListener('click', () => { enterMain(); document.getElementById('sec-account').scrollIntoView({ behavior: 'smooth' }); });
+
+  /* Envelope Style Picker (heart foil / plain handmade hanji) */
+  const envFrontEl = document.getElementById('env-front-img');
+  const applyEnvStyle = (s) => {
+    envFrontEl.src = s === 'petal' ? 'exact-petal-env.png' : 'exact-ref-env.png';
+    document.querySelectorAll('#env-style-seg button').forEach(btn => btn.classList.toggle('active', btn.dataset.s === s));
+  };
+  applyEnvStyle(localStorage.getItem('mc_env_style') || 'petal');
+  document.querySelectorAll('#env-style-seg button').forEach(btn => {
+    btn.addEventListener('click', () => { localStorage.setItem('mc_env_style', btn.dataset.s); applyEnvStyle(btn.dataset.s); });
+  });
+
+  /* Background Preset */
+  const applyBg = (b) => {
+    document.documentElement.dataset.bg = b;
+    document.querySelectorAll('#bg-swatches .sw').forEach(btn => btn.classList.toggle('active', btn.dataset.b === b));
+  };
+  applyBg(localStorage.getItem('mc_bg') || 'ivory');
+  document.querySelectorAll('#bg-swatches .sw').forEach(btn => {
+    btn.addEventListener('click', () => { localStorage.setItem('mc_bg', btn.dataset.b); applyBg(btn.dataset.b); });
+  });
+
+  /* Theme & Petals */
+  const applyTheme = (t) => {
+    document.documentElement.dataset.theme = t;
+    document.querySelectorAll('#theme-swatches .sw').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+  };
+  applyTheme(localStorage.getItem(LS.theme) || 'taupe');
+  document.querySelectorAll('#theme-swatches .sw').forEach(b => {
+    b.addEventListener('click', () => { localStorage.setItem(LS.theme, b.dataset.t); applyTheme(b.dataset.t); });
+  });
+
+  let petalsOn = (localStorage.getItem(LS.petals) || 'on') === 'on';
+  const syncPetalBtn = () => document.querySelectorAll('#petal-toggle button').forEach(b => b.classList.toggle('active', (b.dataset.p === 'on') === petalsOn));
+  syncPetalBtn();
+  document.querySelectorAll('#petal-toggle button').forEach(b => {
+    b.addEventListener('click', () => { petalsOn = b.dataset.p === 'on'; localStorage.setItem(LS.petals, b.dataset.p); syncPetalBtn(); });
+  });
+
+  const cv = document.getElementById('petals');
+  const ctx = cv.getContext('2d');
+  const resize = () => { cv.width = window.innerWidth; cv.height = window.innerHeight; };
+  resize(); window.addEventListener('resize', resize);
+  const ps = Array.from({ length: 16 }, () => ({
+    x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+    r: 3 + Math.random() * 4, vx: -0.35 + Math.random() * 0.7, vy: 0.45 + Math.random() * 0.7, a: Math.random() * 6.28
+  }));
+  const drawPetals = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (petalsOn) {
+      ps.forEach(p => {
+        p.x += p.vx + Math.sin(p.a) * 0.25; p.y += p.vy; p.a += 0.015;
+        if (p.y > cv.height + 12) { p.y = -12; p.x = Math.random() * cv.width; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+        ctx.fillStyle = 'rgba(230,210,204,0.6)';
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+    }
+    requestAnimationFrame(drawPetals);
+  };
+  drawPetals();
+})();
+</script>
+</body>
+</html>
