@@ -718,6 +718,8 @@
     opacity: 0; pointer-events: none; transition: opacity 0.2s;
   }
   #toast.show { opacity: 1; }
+  /* Guest-facing live site: hide all owner editing controls */
+  #btn-customize, #btn-open-cuts, .gal-actions, #btn-gal-edit, .gal-del { display: none !important; }
 </style>
 </head>
 <body class="locked">
@@ -734,10 +736,10 @@
   <div class="dispenser" aria-hidden="true">
     <div class="dispenser-cavity">
       <div class="strip-wrap play" id="strip-wrap">
-        <div class="strip-cut"><img id="sc-1" src="cut-1.jpg" alt="포토부스 1컷"></div>
-        <div class="strip-cut"><img id="sc-2" src="cut-2.jpg" alt="포토부스 2컷"></div>
-        <div class="strip-cut"><img id="sc-3" src="cut-3.jpg" alt="포토부스 3컷"></div>
-        <div class="strip-cut"><img id="sc-4" src="cut-4.jpg" alt="포토부스 4컷"></div>
+        <div class="strip-cut"><img id="sc-1" src="cut-1.jpg?v=2" alt="포토부스 1컷"></div>
+        <div class="strip-cut"><img id="sc-2" src="cut-2.jpg?v=2" alt="포토부스 2컷"></div>
+        <div class="strip-cut"><img id="sc-3" src="cut-3.jpg?v=2" alt="포토부스 3컷"></div>
+        <div class="strip-cut"><img id="sc-4" src="cut-4.jpg?v=2" alt="포토부스 4컷"></div>
       </div>
     </div>
   </div>
@@ -762,9 +764,9 @@
 
     <div class="hero-envelope">
       <div class="env-photo-slot">
-        <img id="hero-img" src="photo-main.jpg" alt="유윤정과 김정호 웨딩 사진">
+        <img id="hero-img" src="photo-main.jpg?v=2" alt="유윤정과 김정호 웨딩 사진">
       </div>
-      <img class="env-front" id="env-front-img" src="exact-petal-env.png" alt="" aria-hidden="true">
+      <img class="env-front" id="env-front-img" src="exact-petal-env.png?v=2" alt="" aria-hidden="true">
     </div>
 
     <div class="hero-invite">Invite you to celebrate their marriage</div>
@@ -980,7 +982,7 @@
   <!-- CLOSING -->
   <section class="reveal" style="padding-bottom:28px;">
     <div class="closing-photo">
-      <img id="closing-img" src="photo-main.jpg" alt="유윤정 김정호 마무리 사진">
+      <img id="closing-img" src="photo-closing.jpg?v=2" alt="유윤정 김정호 마무리 사진">
     </div>
     <div class="hero-names" style="font-size:18px;margin-bottom:6px;">Yunjeong &amp; Jeongho</div>
     <div style="font-size:11.5px;letter-spacing:0.16em;color:var(--muted);">2027 . 04 . 11</div>
@@ -1067,10 +1069,10 @@
     <button type="button" class="btn-ghost" style="width:100%;min-height:38px;font-size:12px;margin-bottom:14px;" id="btn-reset-main">대표 · 마지막 기본 사진으로 되돌리기</button>
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">오프닝 포토부스 4컷 사진 넣기 (자동 흑백 필름 보정)</div>
     <div class="cut-grid">
-      <label class="cut-slot"><img id="pv-1" src="cut-1.jpg" alt="1컷"><span>1컷</span><input type="file" accept="image/*" data-cut="1"></label>
-      <label class="cut-slot"><img id="pv-2" src="cut-2.jpg" alt="2컷"><span>2컷</span><input type="file" accept="image/*" data-cut="2"></label>
-      <label class="cut-slot"><img id="pv-3" src="cut-3.jpg" alt="3컷"><span>3컷</span><input type="file" accept="image/*" data-cut="3"></label>
-      <label class="cut-slot"><img id="pv-4" src="cut-4.jpg" alt="4컷"><span>4컷</span><input type="file" accept="image/*" data-cut="4"></label>
+      <label class="cut-slot"><img id="pv-1" src="cut-1.jpg?v=2" alt="1컷"><span>1컷</span><input type="file" accept="image/*" data-cut="1"></label>
+      <label class="cut-slot"><img id="pv-2" src="cut-2.jpg?v=2" alt="2컷"><span>2컷</span><input type="file" accept="image/*" data-cut="2"></label>
+      <label class="cut-slot"><img id="pv-3" src="cut-3.jpg?v=2" alt="3컷"><span>3컷</span><input type="file" accept="image/*" data-cut="3"></label>
+      <label class="cut-slot"><img id="pv-4" src="cut-4.jpg?v=2" alt="4컷"><span>4컷</span><input type="file" accept="image/*" data-cut="4"></label>
     </div>
     <button type="button" class="btn-ghost" style="width:100%;min-height:38px;font-size:12px;margin-bottom:14px;" id="btn-reset-cuts">4컷 기본 사진으로 되돌리기</button>
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">효과 설정</div>
@@ -1151,8 +1153,8 @@
   document.getElementById('btn-reset-main').addEventListener('click', () => {
     localStorage.removeItem('mc_hero_img');
     localStorage.removeItem('mc_closing_img');
-    heroImg.src = 'photo-main.jpg';
-    closingImg.src = 'photo-main.jpg';
+    heroImg.src = 'photo-main.jpg?v=2';
+    closingImg.src = 'photo-main.jpg?v=2';
     showToast('기본 사진으로 되돌렸어요');
   });
 
@@ -1269,7 +1271,7 @@
 
   /* Gallery + Lightbox + Editable Add/Delete (saved in localStorage) */
   const GAL_KEY = 'mc_gallery_items';
-  const DEFAULT_GAL = ['photo-main.jpg', 'gal-1.jpg', 'gal-2.jpg', 'cut-1.jpg'];
+  const DEFAULT_GAL = ['photo-main.jpg?v=2', 'gal-1.jpg', 'gal-2.jpg', 'cut-1.jpg?v=2'];
   const galGrid = document.getElementById('gal-grid');
   const lb = document.getElementById('lightbox');
   const lbImg = document.getElementById('lb-img');
@@ -1603,7 +1605,7 @@
   /* Envelope Style Picker (heart foil / plain handmade hanji) */
   const envFrontEl = document.getElementById('env-front-img');
   const applyEnvStyle = (s) => {
-    envFrontEl.src = s === 'petal' ? 'exact-petal-env.png' : 'exact-ref-env.png';
+    envFrontEl.src = s === 'petal' ? 'exact-petal-env.png?v=2' : 'exact-ref-env.png';
     document.querySelectorAll('#env-style-seg button').forEach(btn => btn.classList.toggle('active', btn.dataset.s === s));
   };
   applyEnvStyle(localStorage.getItem('mc_env_style') || 'petal');
