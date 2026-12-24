@@ -1585,21 +1585,40 @@
   /* Share / Copy Link (safe inside Pickle app & on external web URL) */
   const shareTitle = '유윤정 · 김정호 결혼식에 초대합니다';
   const shareText = '2027년 4월 11일 일요일 오전 11시 30분 · 서울시립대학교 자작마루 (야외웨딩)';
+  const SHARE_URL = 'https://yunjeonghooo.github.io/wedding/';
+  const copyTextSafe = (txt) => {
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(txt).then(() => true).catch(() => fallback());
+    }
+    return Promise.resolve(fallback());
+  };
+
   document.getElementById('btn-share-kakao').addEventListener('click', () => {
-    const isWeb = /^https?:/.test(location.href);
-    if (navigator.share && isWeb) {
-      navigator.share({ title: shareTitle, text: shareText, url: location.href }).catch(() => {});
+    if (navigator.share) {
+      navigator.share({ title: shareTitle, text: shareText, url: SHARE_URL }).catch(() => {});
     } else {
-      showToast('상단 ⋯ → 공유에서 보기 전용 링크를 카카오톡으로 보낼 수 있어요');
+      copyTextSafe(SHARE_URL).then((ok) => {
+        showToast(ok ? '청첩장 링크가 복사되었어요! 카카오톡에 붙여 넣어 주세요' : SHARE_URL);
+      });
     }
   });
   document.getElementById('btn-copy-link').addEventListener('click', () => {
-    const isWeb = /^https?:/.test(location.href);
-    if (isWeb) {
-      showToast('주소창의 링크를 복사해 공유해 주세요');
-    } else {
-      showToast('상단 ⋯ → 공유에서 보기 전용 링크를 복사해 주세요');
-    }
+    copyTextSafe(SHARE_URL).then((ok) => {
+      showToast(ok ? '청첩장 링크가 복사되었어요!' : '복사가 안 될 경우 ' + SHARE_URL + ' 를 복사해 주세요');
+    });
   });
 
   /* Modals & Navigation */
